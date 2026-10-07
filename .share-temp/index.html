@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Visualizador 3D interativo do Rubik's Cube." />
+    <title>Rubik's Cube | Biblioteca 3D</title>
+    <style>
+      :root { color-scheme: dark; font-family: "Segoe UI", sans-serif; background: #101312; color: #f0f1e8; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; min-height: 100vh; }
+      main { display: grid; grid-template-columns: minmax(260px, 34%) 1fr; min-height: 100vh; }
+      aside { display: flex; flex-direction: column; justify-content: space-between; padding: clamp(24px, 5vw, 64px); border-right: 1px solid #343b37; z-index: 1; }
+      .eyebrow, footer, #hint { color: #aab3a9; font: 12px/1.5 Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; }
+      h1 { margin: 24px 0 14px; font-size: clamp(42px, 6vw, 82px); line-height: .92; font-weight: 500; letter-spacing: -.05em; }
+      h1 span { color: #d8f36a; }
+      p { max-width: 30ch; color: #b0b8b0; line-height: 1.65; }
+      .project-link { display: inline-flex; align-items: center; gap: 18px; margin-top: 18px; padding: 12px 0; border-bottom: 1px solid #d8f36a; color: #d8f36a; font: 12px Consolas, monospace; text-decoration: none; text-transform: uppercase; letter-spacing: .06em; }
+      .project-link span { font-size: 18px; }
+      footer { border-top: 1px solid #343b37; padding-top: 16px; }
+      #stage { position: relative; min-height: 70vh; overflow: hidden; background: radial-gradient(ellipse at center, #27302a, #101312 68%); }
+      canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      #hint { position: absolute; right: 20px; bottom: 18px; }
+      #loading { position: absolute; inset: 0; display: grid; place-items: center; color: #d8f36a; font: 12px Consolas, monospace; text-transform: uppercase; }
+      #loading[hidden] { display: none; }
+      @media (max-width: 720px) { main { grid-template-columns: 1fr; grid-template-rows: auto minmax(55vh, 1fr); } aside { min-height: 38vh; padding: 24px; border: 0; border-bottom: 1px solid #343b37; } h1 { margin: 16px 0 10px; font-size: 48px; } p { margin: 8px 0; } footer { margin-top: 20px; } #stage { min-height: 58vh; } }
+    </style>
+    <script type="importmap">
+      { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/" } }
+    </script>
+  </head>
+  <body>
+    <main>
+      <aside>
+        <div>
+          <div class="eyebrow">Biblioteca 3D / objeto 001</div>
+          <h1>Rubik's<br /><span>Cube.</span></h1>
+          <p>Um clássico em três dimensões. Arraste para girar e use a roda do mouse ou o gesto de pinça para aproximar.</p>
+          <a class="project-link" href="./projetos.html">Projetos <span aria-hidden="true">↗</span></a>
+        </div>
+        <footer>Visualizador interativo / Three.js</footer>
+      </aside>
+      <section id="stage" aria-label="Visualizador 3D do cubo mágico">
+        <div id="loading">Carregando modelo 3D...</div>
+        <div id="hint">arraste para explorar</div>
+      </section>
+    </main>
+    <script type="module">
+      import * as THREE from 'three'
+      import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+      import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+
+      const stage = document.querySelector('#stage')
+      const loading = document.querySelector('#loading')
+      const scene = new THREE.Scene()
+      scene.background = new THREE.Color('#151a17')
+      const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100)
+      camera.position.set(4.5, 3.2, 5.4)
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false })
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+      renderer.shadowMap.enabled = true
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap
+      renderer.outputColorSpace = THREE.SRGBColorSpace
+      renderer.toneMapping = THREE.ACESFilmicToneMapping
+      renderer.toneMappingExposure = 1.15
+      stage.prepend(renderer.domElement)
+
+      scene.add(new THREE.HemisphereLight(0xdcebd5, 0x303a32, 2.1))
+      const keyLight = new THREE.DirectionalLight(0xfff2d7, 3.5)
+      keyLight.position.set(4, 7, 5)
+      scene.add(keyLight)
+      const fillLight = new THREE.PointLight(0xd8f36a, 18, 12)
+      fillLight.position.set(-4, 2, -3)
+      scene.add(fillLight)
+
+      const controls = new OrbitControls(camera, renderer.domElement)
+      controls.enableDamping = true
+      controls.dampingFactor = 0.06
+      controls.autoRotate = true
+      controls.autoRotateSpeed = 0.75
+
+      const raycaster = new THREE.Raycaster()
+      const pointer = new THREE.Vector2()
+      let modelRoot
+      let pointerStart
+
+      new GLTFLoader().load('./rubiks-cube.gltf', ({ scene: model }) => {
+        modelRoot = model
+        const bounds = new THREE.Box3().setFromObject(model)
+        const size = bounds.getSize(new THREE.Vector3())
+        const center = bounds.getCenter(new THREE.Vector3())
+        model.position.sub(center)
+        model.scale.multiplyScalar(3.2 / Math.max(size.x, size.y, size.z))
+        model.traverse((part) => {
+          if (part.isMesh) {
+            part.castShadow = true
+            part.receiveShadow = true
+          }
+        })
+        scene.add(model)
+        controls.target.set(0, 0, 0)
+        loading.hidden = true
+      }, undefined, (error) => {
+        loading.textContent = 'Não foi possível carregar o modelo.'
+        console.error(error)
+      })
+
+      renderer.domElement.addEventListener('pointerdown', (event) => {
+        pointerStart = { x: event.clientX, y: event.clientY }
+      })
+      renderer.domElement.addEventListener('pointerup', (event) => {
+        if (!modelRoot || !pointerStart) return
+        const moved = Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y)
+        pointerStart = undefined
+        if (moved > 6) return
+        const bounds = renderer.domElement.getBoundingClientRect()
+        pointer.set(
+          ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
+          -((event.clientY - bounds.top) / bounds.height) * 2 + 1,
+        )
+        raycaster.setFromCamera(pointer, camera)
+        if (raycaster.intersectObject(modelRoot, true).length) {
+          window.location.href = './projetos.html'
+        }
+      })
+
+      function resize() {
+        const width = stage.clientWidth
+        const height = stage.clientHeight
+        camera.aspect = width / height
+        camera.updateProjectionMatrix()
+        renderer.setSize(width, height)
+      }
+      new ResizeObserver(resize).observe(stage)
+      resize()
+      renderer.setAnimationLoop(() => {
+        controls.update()
+        renderer.render(scene, camera)
+      })
+    </script>
+  </body>
+</html>
