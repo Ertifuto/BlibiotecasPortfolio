@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Amostra de três fontes para explorar diferentes vozes visuais e diversidade." />
+    <title>Três vozes tipográficas | Biblioteca 3D</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: 'DM Mono', monospace;
+        background: #f2f0e8;
+        color: #181b18;
+        --ink: #181b18;
+        --muted: #666b62;
+        --rule: #c7c6bc;
+        --lime: #d6f06a;
+        --coral: #e66a4e;
+        --blue: #4166dd;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; }
+      a { color: inherit; }
+      .page { max-width: 1180px; margin: 0 auto; padding: 28px 42px 48px; }
+      header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--ink); padding-bottom: 18px; }
+      .brand, .back-link, .eyebrow, .font-name, .sample-index { font-size: 11px; text-transform: uppercase; }
+      .brand { font-weight: 500; }
+      .back-link { text-decoration-thickness: 1px; text-underline-offset: 4px; }
+      .intro { display: grid; grid-template-columns: 1fr 230px; gap: 40px; align-items: end; padding: 72px 0 54px; }
+      .eyebrow { margin: 0 0 18px; color: #b34732; }
+      h1 { margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 82px; line-height: .88; font-weight: 700; }
+      .intro-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+      .specimens { border-top: 1px solid var(--ink); }
+      .specimen { display: grid; grid-template-columns: 190px 1fr; gap: 32px; padding: 28px 0 32px; border-bottom: 1px solid var(--rule); }
+      .specimen-meta { display: flex; flex-direction: column; gap: 9px; }
+      .sample-index { color: #a43c2a; }
+      .font-name { color: var(--muted); }
+      .sample { margin: 0; font-size: 42px; line-height: 1.14; }
+      .sample-caption { margin: 14px 0 0; color: var(--muted); font-size: 11px; }
+      .bricolage .sample { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; }
+      .fraunces { background: var(--lime); margin: 0 -20px; padding: 28px 20px 32px; border-bottom: 0; }
+      .fraunces .sample { font-family: 'Fraunces', Georgia, serif; font-size: 48px; }
+      .fraunces .sample-index { color: #344a0a; }
+      .fraunces .font-name, .fraunces .sample-caption { color: #34402a; }
+      .mono .sample { font-family: 'DM Mono', monospace; font-size: 30px; letter-spacing: 0; }
+      .glyphs { margin: 16px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
+      footer { display: flex; justify-content: space-between; gap: 24px; padding-top: 18px; color: var(--muted); font-size: 10px; text-transform: uppercase; }
+      @media (max-width: 700px) {
+        .page { padding: 20px 22px 32px; }
+        .intro { grid-template-columns: 1fr; gap: 22px; padding: 54px 0 36px; }
+        h1 { font-size: 56px; }
+        .intro-note { max-width: 38ch; }
+        .specimen { grid-template-columns: 1fr; gap: 20px; padding: 23px 0 26px; }
+        .fraunces { margin: 0 -10px; padding: 23px 10px 26px; }
+        .sample { font-size: 34px; }
+        .fraunces .sample { font-size: 38px; }
+        .mono .sample { font-size: 23px; }
+        footer { flex-direction: column; gap: 8px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <div class="brand">Biblioteca 3D / estudos tipográficos</div>
+        <a class="back-link" href="./">Voltar ao cubo ↗</a>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Três vozes, muitas perspectivas</p>
+          <h1 id="page-title">Diversidade<br />em tipos.</h1>
+        </div>
+        <p class="intro-note">Uma mesma ideia ganha ritmos e personalidades diferentes. Compare as três fontes aplicadas à mesma frase.</p>
+      </section>
+
+      <section class="specimens" aria-label="Amostra de fontes">
+        <article class="specimen bricolage">
+          <div class="specimen-meta">
+            <span class="sample-index">01 / expressiva</span>
+            <span class="font-name">Bricolage Grotesque</span>
+          </div>
+          <div>
+            <p class="sample">Cada voz amplia o mundo.</p>
+            <p class="sample-caption">Enérgica e informal: traz movimento e personalidade.</p>
+            <p class="glyphs">Aa Bb Cc Dd Ee Ff Gg Hh · 0123456789</p>
+          </div>
+        </article>
+
+        <article class="specimen fraunces">
+          <div class="specimen-meta">
+            <span class="sample-index">02 / humanista</span>
+            <span class="font-name">Fraunces</span>
+          </div>
+          <div>
+            <p class="sample">Cada voz amplia o mundo.</p>
+            <p class="sample-caption">Calorosa e editorial: combina tradição e espontaneidade.</p>
+            <p class="glyphs">Aa Bb Cc Dd Ee Ff Gg Hh · 0123456789</p>
+          </div>
+        </article>
+
+        <article class="specimen mono">
+          <div class="specimen-meta">
+            <span class="sample-index">03 / direta</span>
+            <span class="font-name">DM Mono</span>
+          </div>
+          <div>
+            <p class="sample">Cada voz amplia o mundo.</p>
+            <p class="sample-caption">Precisa e aberta: valoriza diferenças sem apagar cada detalhe.</p>
+            <p class="glyphs">Aa Bb Cc Dd Ee Ff Gg Hh · 0123456789</p>
+          </div>
+        </article>
+      </section>
+
+      <footer>
+        <span>Experimento de tipografia</span>
+        <span>Três fontes · uma ideia compartilhada</span>
+      </footer>
+    </main>
+  </body>
+</html>
