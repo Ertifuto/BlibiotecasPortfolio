@@ -23,7 +23,7 @@
       footer { border-top: 1px solid #343b37; padding-top: 16px; }
       #stage { position: relative; min-height: 70vh; overflow: hidden; background: radial-gradient(ellipse at center, #27302a, #101312 68%); }
       canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-      #hint { position: absolute; right: 20px; bottom: 18px; }
+      #hint { position: absolute; right: 20px; bottom: 18px; color: #d8f36a; text-shadow: 0 1px 8px #101312; }
       #loading { position: absolute; inset: 0; display: grid; place-items: center; color: #d8f36a; font: 12px Consolas, monospace; text-transform: uppercase; }
       #loading[hidden] { display: none; }
       @media (max-width: 720px) { main { grid-template-columns: 1fr; grid-template-rows: auto minmax(55vh, 1fr); } aside { min-height: 38vh; padding: 24px; border: 0; border-bottom: 1px solid #343b37; } h1 { margin: 16px 0 10px; font-size: 48px; } p { margin: 8px 0; } footer { margin-top: 20px; } #stage { min-height: 58vh; } }
@@ -44,7 +44,7 @@
       </aside>
       <section id="stage" aria-label="Visualizador 3D do cubo mágico">
         <div id="loading">Carregando modelo 3D...</div>
-        <div id="hint">arraste para explorar</div>
+        <div id="hint">arraste para explorar · clique nos botões para abrir os projetos</div>
       </section>
     </main>
     <script type="module">
@@ -88,29 +88,60 @@
       let pointerStart
 
       const linkFaces = [
-        { href: 'https://github.com/Ertifuto/AI_cell', position: [0, 0, 1.5], rotation: [0, 0, 0] },
-        { href: 'https://scratch.mit.edu/projects/1253146650/', position: [0, 0, -1.5], rotation: [0, Math.PI, 0] },
-        { href: 'https://scratch.mit.edu/projects/1370526899/', position: [-1.5, 0, 0], rotation: [0, -Math.PI / 2, 0] },
-        { href: 'https://github.com/Ertifuto/AI_cell', position: [1.5, 0, 0], rotation: [0, Math.PI / 2, 0] },
-        { href: 'https://scratch.mit.edu/projects/1253146650/', position: [0, 1.5, 0], rotation: [-Math.PI / 2, 0, 0] },
-        { href: 'https://scratch.mit.edu/projects/1370526899/', position: [0, -1.5, 0], rotation: [Math.PI / 2, 0, 0] },
+        { href: 'https://github.com/Ertifuto/destruidora_espacial', label: 'DESTRUIDORA ESPACIAL', index: '04', position: [0, 0, 1.62], rotation: [0, 0, 0] },
+        { href: 'https://scratch.mit.edu/projects/1253146650/', label: 'JUMPING MONSTER', index: '02', position: [0, 0, -1.62], rotation: [0, Math.PI, 0] },
+        { href: 'https://scratch.mit.edu/projects/1370526899/', label: 'NEON CAVE', index: '03', position: [-1.62, 0, 0], rotation: [0, -Math.PI / 2, 0] },
+        { href: 'https://github.com/Ertifuto/AI_cell', label: 'AI CELL', index: '01', position: [1.62, 0, 0], rotation: [0, Math.PI / 2, 0] },
+        { href: 'https://scratch.mit.edu/projects/1253146650/', label: 'JUMPING MONSTER', index: '02', position: [0, 1.62, 0], rotation: [-Math.PI / 2, 0, 0], offsetY: 0 },
       ]
+
+      function createButtonTexture(index, label) {
+        const canvas = document.createElement('canvas')
+        canvas.width = 512
+        canvas.height = 512
+        const context = canvas.getContext('2d')
+        context.clearRect(0, 0, canvas.width, canvas.height)
+        context.beginPath()
+        context.roundRect(8, 8, 496, 496, 24)
+        context.fillStyle = 'rgba(16, 19, 18, 0.94)'
+        context.fill()
+        context.strokeStyle = '#d8f36a'
+        context.lineWidth = 5
+        context.stroke()
+        context.fillStyle = '#d8f36a'
+        context.font = '500 28px Consolas, monospace'
+        context.fillText(index, 36, 68)
+        context.fillStyle = '#f0f1e8'
+        context.font = '500 34px Consolas, monospace'
+        context.textAlign = 'center'
+        context.fillText(label, 256, 270, 420)
+        context.fillStyle = '#d8f36a'
+        context.font = '500 40px Consolas, monospace'
+        context.fillText('↗', 450, 460)
+        const texture = new THREE.CanvasTexture(canvas)
+        texture.colorSpace = THREE.SRGBColorSpace
+        return texture
+      }
 
       const faceButtonsGroup = new THREE.Group();
       scene.add(faceButtonsGroup)
 
       linkFaces.forEach((face) => {
         const material = new THREE.MeshBasicMaterial({
-          color: 0xffffff,
+          map: createButtonTexture(face.index, face.label),
           transparent: true,
-          opacity: 0,
+          opacity: 1,
+          alphaTest: 0.05,
           side: THREE.DoubleSide,
           depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
         })
 
-        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.15), material)
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material)
         mesh.position.set(...face.position)
         mesh.rotation.set(...face.rotation)
+        mesh.translateY(face.offsetY ?? 1.45)
         mesh.userData.href = face.href
         faceButtonsGroup.add(mesh)
         clickableFaces.push(mesh)
